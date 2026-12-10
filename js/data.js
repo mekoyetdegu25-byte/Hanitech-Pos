@@ -1,0 +1,11 @@
+import {db} from "./firebase.js";
+import {collection,doc,addDoc,setDoc,updateDoc,deleteDoc,getDoc,getDocs,query,where,orderBy,onSnapshot,serverTimestamp,runTransaction,writeBatch} from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+export {collection,doc,addDoc,setDoc,updateDoc,deleteDoc,getDoc,getDocs,query,where,orderBy,onSnapshot,serverTimestamp,runTransaction,writeBatch};
+export const col=name=>collection(db,name);
+export const ref=(name,id)=>doc(db,name,id);
+export const listen=(name,cb,opts={})=>onSnapshot(query(col(name),...(opts.constraints||[])),snap=>cb(snap.docs.map(d=>({id:d.id,...d.data()}))),err=>console.error(`Listen ${name}`,err));
+export const add=(name,data)=>addDoc(col(name),{...data,createdAt:serverTimestamp()});
+export const update=(name,id,data)=>updateDoc(ref(name,id),{...data,updatedAt:serverTimestamp()});
+export const remove=(name,id)=>deleteDoc(ref(name,id));
+export const getAll=async name=>(await getDocs(col(name))).docs.map(d=>({id:d.id,...d.data()}));
+export const getOne=async(name,id)=>{const s=await getDoc(ref(name,id));return s.exists()?{id:s.id,...s.data()}:null;};
