@@ -1,8 +1,11 @@
 import { DEFAULT_MENU, DEFAULT_STAFF, DEFAULT_TABLES } from "./js/firebase-config.js";
 import { createStore, playAlertChime } from "./js/store.js";
 import { getDateKeys, formatETB, matchesPeriod } from "./js/date-utils.js";
+import { buildTableUrl, getQrImageUrl } from "./js/qr-helper.js";
 import {
   subscribeAllCollections,
+  addMenuItem,
+  toggleMenuAvailability,
   callWaiterForTable,
   requestBillForTable,
   clearTableAlert,
@@ -30,9 +33,11 @@ DEFAULT_TABLES.forEach((tid, i) => {
 
 const store = createStore({
   activeTab: "customer",
+  categoryFilter: "ሁሉም",
   period: "day",
   selectedTable: "T-01",
   activeWaiterId: "w-01",
+  verifiedWaiterPin: false,
   cart: [],
   tables: initialTables,
   menu: DEFAULT_MENU,
@@ -42,7 +47,6 @@ const store = createStore({
   settlements: []
 });
 
-// Support ?table=T-02 in URL for QR links
 const urlParams = new URLSearchParams(window.location.search);
 const qrTable = urlParams.get("table");
 if (qrTable && initialTables[qrTable]) {
@@ -61,9 +65,14 @@ window.appUI = {
     render(store.getState());
   },
 
+  setCategory(cat) {
+    store.setState({ categoryFilter: cat });
+    renderCustomer(store.getState());
+  },
+
   setPeriod(period) {
     store.setState({ period });
-    render(store.getState());
+    renderFinance(store.getState());
   },
 
   onTableChange(tableId) {
@@ -71,14 +80,28 @@ window.appUI = {
   },
 
   onWaiterChange(waiterId) {
-    store.setState({ activeWaiterId: waiterId });
-    render(store.getState());
+    store.setState({ activeWaiterId: waiterId, verifiedWaiterPin: false });
+    renderWaiter(store.getState());
+  },
+
+  verifyWaiterPin() {
+    const { activeWaiterId, staff } = store.getState();
+    const waiter = staff.find((s) => s.id === activeWaiterId);
+    const inputPin = document.getElementById("waiterPinInput")?.value.trim();
+    if (!waiter) return;
+    if (inputPin === String(waiter.pin || "1111")) {
+      store.setState({ verifiedWaiterPin: true });
+      alert(`${waiter.name} በPIN ተረጋግጧል።`);
+      renderWaiter(store.getState());
+    } else {
+      alert("የተሳሳተ PIN ነው። እንደገና ይሞክሩ።");
+    }
   },
 
   addItemToCart(itemId) {
     const { menu, cart } = store.getState();
     const item = menu.find((m) => m.id === itemId);
-    if (!item) return;
+    if (!item || item.available === false) return;
     const existing = cart.find((c) => c.id === item.id);
     const nextCart = existing
       ? cart.map((c) => (c.id === item.id ? { ...c, qty: c.qty + 1 } : c))
@@ -93,6 +116,20 @@ window.appUI = {
       .filter((c) => c.qty > 0);
     store.setState({ cart: nextCart });
     renderCustomer(store.getState());
+  },
+
+  async createMenuItem() {
+    const name = document.getElementById("newMenuNameInput").value.trim();
+    const category = document.getElementById("newMenuCategorySelect").value;
+    const price = Number(document.getElementById("newMenuPriceInput").value);
+    if (!name || price <= 0) return alert("የምግብ/መጠጥ ስም እና ትክክለኛ ዋጋ ያስገቡ።");
+    await addMenuItem({ name, category, price });
+    document.getElementById("newMenuNameInput").value = "";
+    document.getElementById("newMenuPriceInput").value = "";
+  },
+
+  async toggleMenuItem(itemId, available) {
+    await toggleMenuAvailability(itemId, available);
   },
 
   async callWaiter() {
@@ -236,23 +273,58 @@ window.appUI = {
     alert("የአስተናጋጅ ሂሳብ ማወራረጃ ተመዝግቧል።");
   },
 
+  printQrSheet() {
+    window.print();
+  },
+
   triggerChime: playAlertChime
 };
 
 function renderCustomer(state) {
   const selectEl = document.getElementById("qrTableSelect");
-  if (selectEl) selectEl.value = state.selectedTable;
+  if (selectEl) {
+    selectEl.innerHTML = Object.keys(state.tables)
+      .map((tid) => `<option value="${tid}">ጠረጴዛ ${tid}</option>`)
+      .join("");
+    selectEl.value = state.selectedTable;
+  }
 
-  const menuEl = document.getElementById("menuListContainer");
-  menuEl.innerHTML = state.menu.map((m) => `
-    <div class="menu-row">
-      <div>
-        <strong>${m.name}</strong>
-        <div style="font-size:12px;color:var(--muted)">${m.category} • ${formatETB(m.price)}</div>
-      </div>
-      <button class="btn btn-ghost" onclick="appUI.addItemToCart('${m.id}')">+ ጨምር</button>
-    </div>
+  const categories = ["ሁሉም", ...new Set(state.menu.map((m) => m.category || "ምግብ"))];
+  document.getElementById("categoryChips").innerHTML = categories.map((cat) => `
+    <button class="chip ${state.categoryFilter === cat ? "active" : ""}" onclick="appUI.setCategory('${cat}')">${cat}</button>
   `).join("");
+
+  const filteredMenu = state.categoryFilter === "ሁሉም"
+    ? state.menu
+    : state.menu.filter((m) => (m.category || "ምግብ") === state.categoryFilter);
+
+  document.getElementById("menuListContainer").innerHTML = filteredMenu.map((m) => {
+    const isAvail = m.available !== false;
+    return `
+      <div class="menu-row">
+        <div>
+          <strong>${m.name}</strong>
+          <div style="font-size:12px;color:var(--muted)">${m.category} • ${formatETB(m.price)}</div>
+        </div>
+        <button class="btn btn-ghost" ${!isAvail ? "disabled" : ""} onclick="appUI.addItemToCart('${m.id}')">
+          ${isAvail ? "+ ጨምር" : "አልቋል"}
+        </button>
+      </div>
+    `;
+  }).join("");
+
+  document.getElementById("menuAdminBody").innerHTML = state.menu.map((m) => {
+    const isAvail = m.available !== false;
+    return `
+      <tr>
+        <td><strong>${m.name}</strong></td>
+        <td>${m.category}</td>
+        <td>${formatETB(m.price)}</td>
+        <td><span class="badge ${isAvail ? "badge-ok" : "badge-alert"}">${isAvail ? "Available" : "Out"}</span></td>
+        <td><button class="btn btn-ghost" style="padding:5px 9px;font-size:12px" onclick="appUI.toggleMenuItem('${m.id}', ${isAvail})">ቀይር</button></td>
+      </tr>
+    `;
+  }).join("");
 
   const cartEl = document.getElementById("cartItemsContainer");
   if (!state.cart.length) {
@@ -287,8 +359,16 @@ function renderWaiter(state) {
   const keys = getDateKeys();
   const waiters = state.staff.filter((s) => s.role === "waiter");
   const selectEl = document.getElementById("waiterSelect");
-  selectEl.innerHTML = waiters.map((w) => `<option value="${w.id}">${w.name} (PIN: ${w.pin || "****"})</option>`).join("");
+  selectEl.innerHTML = waiters.map((w) => `<option value="${w.id}">${w.name}</option>`).join("");
   selectEl.value = state.activeWaiterId;
+
+  const currentWaiter = waiters.find((w) => w.id === state.activeWaiterId);
+  const pinBadge = document.getElementById("waiterPinStatus");
+  if (pinBadge) {
+    pinBadge.innerHTML = state.verifiedWaiterPin
+      ? `<span class="badge badge-ok">PIN Verified (${currentWaiter?.name || ""})</span>`
+      : `<span class="badge badge-warn">PIN ያልተረጋገጠ (Hint: ${currentWaiter?.pin || "1111"})</span>`;
+  }
 
   const alertingTables = Object.values(state.tables)
     .filter((t) => t.callWaiter || t.billRequested)
@@ -409,11 +489,28 @@ function renderPayroll(state) {
   }).join("");
 }
 
+function renderQrGrid(state) {
+  const grid = document.getElementById("qrCodesGrid");
+  if (!grid) return;
+  grid.innerHTML = Object.keys(state.tables).map((tid) => {
+    const url = buildTableUrl(tid);
+    const imgUrl = getQrImageUrl(url, 160);
+    return `
+      <div class="qr-box">
+        <strong>ጠረጴዛ ${tid}</strong>
+        <div style="margin:8px 0"><img src="${imgUrl}" alt="QR ${tid}" /></div>
+        <div style="font-size:11px;color:var(--muted);word-break:break-all">${url}</div>
+      </div>
+    `;
+  }).join("");
+}
+
 function render(state) {
   renderCustomer(state);
   renderWaiter(state);
   renderFinance(state);
   renderPayroll(state);
+  renderQrGrid(state);
 }
 
 subscribeAllCollections(

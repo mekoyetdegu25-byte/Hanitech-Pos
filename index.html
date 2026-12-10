@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HANITECH Table POS & Business Tracker</title>
+  <title>HANITECH Complete Table POS & Business Tracker</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=Noto+Sans+Ethiopic:wght@400;600;700&display=swap" rel="stylesheet">
@@ -14,8 +14,8 @@
     <div class="brand-wrap">
       <div class="brand-mark">HT</div>
       <div>
-        <div class="brand-title">HANITECH Table POS & Business Tracker</div>
-        <div class="brand-sub">QR ጠረጴዛ ትዕዛዝ • አስተናጋጅ ጥሪ & ሂሳብ • ቀን/ወር/ዓመት ገቢ & ወጪ • ደሞዝ</div>
+        <div class="brand-title">HANITECH POS & Business Tracker</div>
+        <div class="brand-sub">QR ጠረጴዛ ትዕዛዝ • አስተናጋጅ PIN & ሂሳብ • ቀን/ወር/ዓመት ገቢ & ወጪ • ደሞዝ</div>
       </div>
     </div>
     <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -29,22 +29,16 @@
     <button class="nav-btn" data-tab="waiter" onclick="appUI.switchTab('waiter')">🧑‍🍳 አስተናጋጅ & ሂሳብ</button>
     <button class="nav-btn" data-tab="finance" onclick="appUI.switchTab('finance')">📊 ገቢ & ወጪ (ቀን/ወር/ዓመት)</button>
     <button class="nav-btn" data-tab="payroll" onclick="appUI.switchTab('payroll')">💼 የሰራተኛ ደሞዝ</button>
+    <button class="nav-btn" data-tab="qr" onclick="appUI.switchTab('qr')">🔳 የጠረጴዛ QR ኮዶች</button>
   </nav>
 
   <main class="container">
-    <!-- CUSTOMER QR VIEW -->
+    <!-- 1. CUSTOMER QR VIEW -->
     <section id="view-customer">
       <div class="card" style="margin-bottom:16px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px">
         <div>
           <label for="qrTableSelect"><strong>የጠረጴዛ ቁጥር:</strong></label>
-          <select id="qrTableSelect" onchange="appUI.onTableChange(this.value)">
-            <option value="T-01">ጠረጴዛ T-01</option>
-            <option value="T-02">ጠረጴዛ T-02</option>
-            <option value="T-03">ጠረጴዛ T-03</option>
-            <option value="T-04">ጠረጴዛ T-04</option>
-            <option value="T-05">ጠረጴዛ T-05</option>
-            <option value="T-06">ጠረጴዛ T-06</option>
-          </select>
+          <select id="qrTableSelect" onchange="appUI.onTableChange(this.value)"></select>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           <button class="btn btn-warn" onclick="appUI.callWaiter()">🙋 አስተናጋጅ ጥራ</button>
@@ -52,9 +46,10 @@
         </div>
       </div>
 
-      <div class="grid-2">
+      <div class="grid-2" style="margin-bottom:16px">
         <div class="card">
           <h2 class="card-title">ሜኑ (Digital Menu)</h2>
+          <div id="categoryChips" class="chip-bar"></div>
           <div id="menuListContainer"></div>
         </div>
         <div class="card">
@@ -72,15 +67,40 @@
           </div>
         </div>
       </div>
+
+      <div class="card">
+        <h2 class="card-title">የሜኑ አስተዳደር (Add / Toggle Menu Items)</h2>
+        <div class="form-inline">
+          <input id="newMenuNameInput" type="text" placeholder="አዲስ ምግብ/መጠጥ ስም" style="flex:1;min-width:170px" />
+          <select id="newMenuCategorySelect">
+            <option value="ምግብ">ምግብ</option>
+            <option value="መጠጥ">መጠጥ</option>
+            <option value="ልዩ">ልዩ</option>
+          </select>
+          <input id="newMenuPriceInput" type="number" placeholder="ዋጋ (ብር)" style="width:120px" />
+          <button class="btn btn-primary" onclick="appUI.createMenuItem()">ሜኑ ጨምር</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>ስም</th><th>ምድብ</th><th>ዋጋ</th><th>አቅርቦት</th><th>ቀይር</th></tr>
+            </thead>
+            <tbody id="menuAdminBody"></tbody>
+          </table>
+        </div>
+      </div>
     </section>
 
-    <!-- WAITER POS & SETTLEMENT -->
+    <!-- 2. WAITER POS & SETTLEMENT -->
     <section id="view-waiter" class="hidden">
       <div class="card" style="margin-bottom:16px">
         <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px">
-          <div>
-            <label for="waiterSelect"><strong>አስተናጋጅ ምረጥ:</strong></label>
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">
+            <label for="waiterSelect"><strong>አስተናጋጅ:</strong></label>
             <select id="waiterSelect" onchange="appUI.onWaiterChange(this.value)"></select>
+            <input id="waiterPinInput" type="password" maxlength="4" placeholder="PIN" style="width:85px" />
+            <button class="btn btn-ghost" onclick="appUI.verifyWaiterPin()">PIN አረጋግጥ</button>
+            <span id="waiterPinStatus"></span>
           </div>
           <div id="waiterAlertsBanner"></div>
         </div>
@@ -88,7 +108,7 @@
       </div>
 
       <div class="card">
-        <h2 class="card-title">የአስተናጋጆች ዕለታዊ ሂሳብ ማወራረጃ (Daily Settlement)</h2>
+        <h2 class="card-title">የአስተናጋጆች ዕለታዊ ሂሳብ ማወራረጃ (Daily Cash & Digital Settlement)</h2>
         <div class="table-wrap">
           <table>
             <thead>
@@ -107,7 +127,7 @@
       </div>
     </section>
 
-    <!-- INCOME & EXPENSE -->
+    <!-- 3. INCOME & EXPENSE -->
     <section id="view-finance" class="hidden">
       <div class="card" style="margin-bottom:16px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px">
         <strong>የሪፖርት ጊዜ ምረጥ:</strong>
@@ -175,7 +195,7 @@
       </div>
     </section>
 
-    <!-- STAFF PAYROLL -->
+    <!-- 4. STAFF PAYROLL -->
     <section id="view-payroll" class="hidden">
       <div class="card" style="margin-bottom:16px">
         <h2 class="card-title">አዲስ ሰራተኛ መዝግብ</h2>
@@ -212,6 +232,20 @@
             <tbody id="payrollTableBody"></tbody>
           </table>
         </div>
+      </div>
+    </section>
+
+    <!-- 5. QR CODES VIEW -->
+    <section id="view-qr" class="hidden">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+          <div>
+            <h2 class="card-title" style="margin-bottom:4px">የጠረጴዛ QR ሊንኮች እና ህትመት</h2>
+            <div style="font-size:13px;color:var(--muted)">እያንዳንዱ QR ኮድ ደንበኛውን በቀጥታ ወደ ጠረጴዛው ገጽ (`?table=T-01`) ይወስደዋል።</div>
+          </div>
+          <button class="btn btn-primary no-print" onclick="appUI.printQrSheet()">🖨️ QR አትም</button>
+        </div>
+        <div id="qrCodesGrid" class="qr-grid"></div>
       </div>
     </section>
   </main>
