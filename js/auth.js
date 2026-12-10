@@ -19,6 +19,14 @@ async function resolveSession(user) {
   }
 
   const snap = await getDoc(doc(db, "users", user.uid));
+
+console.log("ADMIN PROFILE CHECK:", {
+  uid: user.uid,
+  projectId: db.app.options.projectId,
+  documentExists: snap.exists(),
+  active: snap.exists() ? snap.data().active : "NO DOCUMENT",
+  role: snap.exists() ? snap.data().role : "NO DOCUMENT"
+});
   if (!snap.exists()) throw new Error("User profile was not found in Firestore.");
   const profile = snap.data();
   if (profile.active !== true) throw new Error("This account is inactive. Contact the administrator.");
