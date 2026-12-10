@@ -28,12 +28,33 @@ el("newOrderBtn").onclick=openOrderDialog;
 el("orderCreateForm").onsubmit=submitOrder;
 el("billForm").onsubmit=submitBill;
 el("dashboardDate").value=today();el("dashboardDate").onchange=renderDashboard;
-listen("orders",d=>{allOrders=d;renderDashboard();renderRecent();});
-listen("expenses",d=>{allExpenses=d;renderDashboard();});
 watchAuth(s=>{if(s&&!session){session=s;enterApp();}});
 }
 window.posSession=session;
-function enterApp(){window.posSession=session;el("loginView").classList.add("hidden");el("appView").classList.remove("hidden");el("logoutBtn").classList.remove("hidden");el("userLabel").textContent=`${session.name} · ${session.role}`;if(!started){started=true;initMenu();initTables();initFinance();initPayroll();initStaff();initKitchen();initWaiter();}applyRole();}
+function enterApp(){
+  window.posSession=session;
+  el("loginView").classList.add("hidden");
+  el("appView").classList.remove("hidden");
+  el("logoutBtn").classList.remove("hidden");
+  el("userLabel").textContent=`${session.name} · ${session.role}`;
+  if(!started){
+    started=true;
+    listen("orders",d=>{allOrders=d;renderDashboard();renderRecent();});
+    if(["admin","cashier"].includes(session.role)){
+      listen("expenses",d=>{allExpenses=d;renderDashboard();});
+      initFinance();
+      initStaff();
+    }
+    if(session.role==="admin"){
+      initMenu(); initTables(); initPayroll(); initKitchen(); initWaiter();
+    } else if(session.role==="waiter"){
+      initMenu(); initTables(); initWaiter();
+    } else if(session.role==="kitchen"){
+      initKitchen();
+    }
+  }
+  applyRole();
+}
 function applyRole(){const role=session.role;const allowed=role==="admin"?["dashboard","orders","tables","qr","menu","finance","payroll","staff","kitchen"]:role==="waiter"?["orders","tables","qr","menu"]:role==="cashier"?["dashboard","orders","finance","staff"]:["kitchen"];el("mainNav").querySelectorAll("[data-page]").forEach(b=>b.classList.toggle("hidden",!allowed.includes(b.dataset.page)));showPage(allowed[0]);}
 function showPage(page){if(session?.role!=="admin"&&!({waiter:["orders","tables","qr","menu"],cashier:["dashboard","orders","finance","staff"],kitchen:["kitchen"]}[session?.role]||[]).includes(page))return;document.querySelectorAll(".page").forEach(p=>p.classList.add("hidden"));el(`page-${page}`).classList.remove("hidden");el("mainNav").querySelectorAll("[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===page));el("pageTitle").textContent=page==="qr"?"QR Generator":page==="tables"?"Tables & QR":page[0].toUpperCase()+page.slice(1);}
 function renderDashboard(){const date=el("dashboardDate").value||today();const paid=allOrders.filter(o=>o.paymentStatus==="paid"&&(o.paidDate||o.createdDate)===date);const ex=allExpenses.filter(x=>x.date===date);const income=paid.reduce((s,o)=>s+Number(o.total||0),0),cost=ex.reduce((s,x)=>s+Number(x.amount||0),0);const open=allOrders.filter(o=>o.paymentStatus!=="paid");el("dashIncome").textContent=money(income);el("dashExpenses").textContent=money(cost);el("dashProfit").textContent=money(income-cost);el("dashOpen").textContent=open.length;}
