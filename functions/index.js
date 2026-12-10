@@ -13,7 +13,7 @@ async function requireAdmin(req){
   if(!profile.exists || profile.data().active!==true || profile.data().role!=="admin")
     throw new HttpsError("permission-denied","Active admin access required.");
 }
-exports.createStaff=onCall(async req=>{
+exports.createStaff=onCall({cors:["https://mekoyetdegu25-byte.github.io"]},async req=>{
   await requireAdmin(req);
   const {name,role,staffId,pin,baseSalary}=req.data||{};
   if(!name||!staffId||!["waiter","cashier","kitchen"].includes(role)||!/^\d{4}$/.test(String(pin)))throw new HttpsError("invalid-argument","Provide name, valid role, unique staff ID and a 4-digit PIN.");
@@ -25,7 +25,7 @@ exports.createStaff=onCall(async req=>{
   await db.collection("staffPrivate").doc(doc.id).set({pinSalt:salt,pinHash:hashPin(pin,salt),createdAt:FieldValue.serverTimestamp()});
   return {id:doc.id,staffId:id};
 });
-exports.loginStaff=onCall({maxInstances:10},async req=>{
+exports.loginStaff=onCall({maxInstances:10,cors:["https://mekoyetdegu25-byte.github.io"]},async req=>{
   const {staffId,pin,expectedRole}=req.data||{};
   if(!staffId||!/^\d{4}$/.test(String(pin)))throw new HttpsError("invalid-argument","Enter staff ID and a 4-digit PIN.");
   const id=String(staffId).trim().toUpperCase();
