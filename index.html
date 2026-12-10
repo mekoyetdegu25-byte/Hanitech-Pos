@@ -9,14 +9,7 @@
   <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 </head>
 <body>
-  <header class="topbar">
-    <a class="brand" href="#"><span class="brand-mark">HY</span><span>HaniTech <small>POS</small></span></a>
-    <div class="top-actions">
-      <select id="languageSelect" aria-label="Language"><option value="en">English</option><option value="am">አማርኛ</option></select>
-      <span id="userLabel" class="muted"></span>
-      <button id="logoutBtn" class="btn btn-ghost hidden">Sign out</button>
-    </div>
-  </header>
+  <header class="topbar compatibility-topbar" aria-hidden="true"></header>
 
   <main>
     <section id="loginView" class="login-wrap">
@@ -27,6 +20,7 @@
           <p>Smart Restaurant Solution</p>
         </div>
         <div class="login-form-side">
+          <div class="login-language"><span class="mini-brand"><span class="brand-mark">HY</span><b>HaniTech <em>POS</em></b></span><label class="language-slot">Language <select id="languageSelect" aria-label="Language"><option value="en">English</option><option value="am">አማርኛ</option></select></label></div>
           <h2>Welcome Back!</h2>
           <p class="sub">Sign in to your account</p>
         <div class="login-tabs">
@@ -73,6 +67,10 @@
       </aside>
 
       <section class="content">
+        <header class="app-topbar">
+          <a class="app-brand" href="#"><span class="brand-mark">HY</span><span>HaniTech <small>POS</small></span></a>
+          <div class="app-top-actions"><button class="notification-btn" type="button" aria-label="Notifications">♢<i></i></button><span class="avatar">A</span><span id="userLabel" class="user-label">Admin</span><button id="logoutBtn" class="btn btn-ghost hidden">Sign out</button></div>
+        </header>
         <div class="page-head"><div><p class="eyebrow">HANITECH POS</p><h2 id="pageTitle">Dashboard</h2></div><div id="connectionState" class="status-pill">● Live</div></div>
 
         <section id="page-dashboard" class="page">
@@ -83,7 +81,10 @@
             <article class="kpi"><span data-i18n="netProfit">Net profit</span><strong id="dashProfit">0 ብር</strong></article>
             <article class="kpi"><span data-i18n="openOrders">Open orders</span><strong id="dashOpen">0</strong></article>
           </div>
-          <div class="panel"><div class="panel-head"><h3 data-i18n="recentOrders">Recent orders</h3><button class="btn btn-light" data-go="orders" data-i18n="viewAll">View all</button></div><div id="recentOrders" class="table-wrap"></div></div>
+          <div class="dashboard-lower">
+            <div class="panel chart-panel"><div class="panel-head"><div><h3>Income Overview</h3><p class="muted">Revenue performance</p></div><span class="chart-legend"><i></i> Income <b></b> Expenses</span></div><div class="chart-area"><div class="chart-y-labels"><span>4k</span><span>3k</span><span>2k</span><span>1k</span><span>0</span></div><svg viewBox="0 0 620 210" role="img" aria-label="Income overview chart" preserveAspectRatio="none"><defs><linearGradient id="incomeFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#f5c400" stop-opacity=".28"/><stop offset="1" stop-color="#f5c400" stop-opacity="0"/></linearGradient></defs><path class="chart-gridline" d="M0 20H620 M0 62H620 M0 104H620 M0 146H620 M0 188H620"/><path class="income-area" d="M0 150 C45 132 58 160 100 125 S165 105 205 116 S270 72 310 93 S370 125 410 76 S470 100 510 59 S575 80 620 35 L620 190 L0 190Z"/><path class="income-line" d="M0 150 C45 132 58 160 100 125 S165 105 205 116 S270 72 310 93 S370 125 410 76 S470 100 510 59 S575 80 620 35"/><path class="expense-line" d="M0 170 C55 155 70 173 110 158 S180 142 220 153 S285 120 320 138 S385 150 420 124 S490 140 530 112 S585 125 620 102"/></svg><div class="chart-x-labels"><span>8 AM</span><span>10 AM</span><span>12 PM</span><span>2 PM</span><span>4 PM</span><span>6 PM</span></div></div></div>
+            <div class="panel recent-panel"><div class="panel-head"><h3 data-i18n="recentOrders">Recent orders</h3><button class="btn btn-light" data-go="orders" data-i18n="viewAll">View all →</button></div><div id="recentOrders" class="table-wrap"></div></div>
+          </div>
         </section>
 
         <section id="page-orders" class="page hidden">
@@ -131,6 +132,7 @@
         <section id="page-finance" class="page hidden">
           <div class="toolbar"><div class="filters"><select id="financePeriod"><option value="day">Day</option><option value="month">Month</option><option value="year">Year</option></select><input id="financeDate" type="date"></div><button id="expenseToggle" class="btn btn-primary">+ Add expense</button></div>
           <div class="kpi-grid"><article class="kpi"><span>Total income</span><strong id="finIncome">0 ብር</strong></article><article class="kpi"><span>Total expenses</span><strong id="finExpenses">0 ብር</strong></article><article class="kpi"><span>Net profit</span><strong id="finProfit">0 ብር</strong></article><article class="kpi"><span>Paid orders</span><strong id="finPaid">0</strong></article></div>
+          <div class="finance-visuals"><div class="panel chart-panel"><div class="panel-head"><h3>Income vs Expenses</h3><span class="chart-legend"><i></i> Income <b></b> Expenses</span></div><div class="bar-chart"><span style="--h:48%"><i></i><small>Jan</small></span><span style="--h:70%"><i></i><small>Feb</small></span><span style="--h:56%"><i></i><small>Mar</small></span><span style="--h:82%"><i></i><small>Apr</small></span><span style="--h:64%"><i></i><small>May</small></span><span style="--h:92%"><i></i><small>Jun</small></span></div></div><div class="panel expense-breakdown"><h3>Top Expenses</h3><div class="donut-wrap"><div class="donut"><strong>100%</strong></div><ul><li>Inventory <b>35%</b></li><li>Salary <b>30%</b></li><li>Utilities <b>20%</b></li><li>Others <b>15%</b></li></ul></div></div></div>
           <form id="expenseForm" class="panel hidden form-grid"><h3 class="span-all">Record expense</h3><label>Description<input id="expenseDescription" required></label><label>Category<select id="expenseCategory"><option value="inventory">Inventory</option><option value="utilities">Utilities</option><option value="rent">Rent</option><option value="salary">Salary</option><option value="other">Other</option></select></label><label>Amount (ብር)<input id="expenseAmount" type="number" min=".01" step=".01" required></label><label>Date<input id="expenseDate" type="date" required></label><button class="btn btn-primary">Save expense</button></form>
           <div class="panel"><h3>Expenses</h3><div id="expensesList" class="table-wrap"></div></div><div class="panel"><h3>Paid orders contributing to income</h3><div id="paidOrdersList" class="table-wrap"></div></div>
         </section>

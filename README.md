@@ -61,3 +61,6 @@ This is a deployable application foundation, not a certified or audited producti
 - Restrict public table reads to only the required table/menu fields using a server-backed QR token design if table data is sensitive.
 - Never store raw PINs or service-account keys in Firestore or client files.
 - Firestore rules must be deployed; client code alone is not security.
+
+## Visual theme
+The interface uses the HaniTech HY reference layout: charcoal vertical navigation, gold active states and actions, pale silver-gray workspace, compact white KPI cards, chart panels, food photography on menu cards, and a photo-led split login screen. Layout breakpoints cover desktop, tablet, and mobile widths.
