@@ -480,3 +480,47 @@ body{background:#f2f5fa;color:#151b25}
 #page-qr .qr-preview-card h3,#page-qr .qr-preview-card p{align-self:flex-start;margin-left:5%}
 #page-qr .qr-preview-card .qr-box{align-self:flex-start;margin-left:5%;background:#fff}
 @media(max-width:560px){#page-qr .qr-preview-card{min-height:290px;background:linear-gradient(90deg,#fff 0 65%,rgba(255,255,255,.72) 65%),url('https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?auto=format&fit=crop&w=700&q=80') right center/cover no-repeat}#page-qr .qr-preview-card .qr-box canvas,#page-qr .qr-preview-card .qr-box img{width:160px;height:160px}.orders-table{min-width:720px}}
+
+
+/* Menu management upgrades */
+.menu-toolbar{display:grid;grid-template-columns:minmax(180px,1fr) minmax(160px,220px) minmax(150px,190px);gap:10px;margin-bottom:16px}
+.menu-toolbar input,.menu-toolbar select,.category-create-form input{width:100%;min-width:0;min-height:40px;border:1px solid #e0e5ed;border-radius:9px;padding:9px 12px;background:#fff;color:#273142;font:inherit;font-size:12px;outline:none}
+.menu-toolbar input:focus,.menu-toolbar select:focus,.category-create-form input:focus{border-color:#d5ad00;box-shadow:0 0 0 3px #f2c40020}
+.menu-status-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.menu-price{font-size:13px;font-weight:800;color:#252b35}
+.menu-item-card .menu-card-body{padding:12px}
+.menu-item-card .card-actions{display:flex;flex-wrap:wrap;gap:6px}
+.menu-item-card .card-actions .btn{flex:1 1 auto}
+.btn-danger{background:#fff1f0;color:#bd332b;border:1px solid #ffd9d6}
+.menu-form-actions{display:grid;gap:8px}
+.menu-image-preview{height:135px;border:1px dashed #d8dee7;border-radius:10px;background:#f8f9fb;display:grid;place-items:center;overflow:hidden;color:#8993a1;font-size:11px}
+.menu-image-preview img{width:100%;height:100%;object-fit:cover}
+.menu-entry-form input[type=file]{font-size:11px;padding:8px;background:#fff}
+.menu-check{display:flex!important;align-items:center;gap:9px;font-size:12px!important}
+.menu-check input{width:16px;height:16px;accent-color:#e0b600}
+.category-manager{margin-top:18px}
+.category-create-form{display:flex;gap:8px;margin:12px 0}
+.category-chip-list{display:flex;flex-wrap:wrap;gap:8px}
+.category-chip{display:flex;align-items:center;gap:8px;padding:7px 9px;background:#f7f8fa;border:1px solid #e7ebf1;border-radius:9px;font-size:11px}
+.category-chip small{color:#818b99}
+.category-chip button{border:0;background:#fff;border-radius:6px;width:24px;height:24px;cursor:pointer;color:#485364}
+.category-chip button:last-child{color:#c43b32}
+.customer-menu-tools{display:grid;gap:10px;margin-bottom:15px}
+.customer-menu-tools input{width:100%;padding:11px 13px;border:1px solid #e0e5ed;border-radius:10px}
+.customer-food-card{overflow:hidden;padding:0}
+.customer-food-card .menu-card-body{padding:12px}
+.customer-food-card .menu-photo{height:150px}
+@media(max-width:820px){.menu-toolbar{grid-template-columns:1fr 1fr}.menu-toolbar input{grid-column:1/-1}}
+@media(max-width:560px){.menu-toolbar{grid-template-columns:1fr 1fr;gap:7px;padding:10px}.menu-toolbar input{grid-column:1/-1}.category-create-form{flex-direction:column}.category-create-form .btn{width:100%}.menu-item-card .card-actions .btn{font-size:9px;padding:7px 6px}.customer-food-card .menu-photo{height:105px}}
+
+/* Menu varieties and add-ons */
+.menu-entry-form textarea{width:100%;min-height:76px;padding:11px 13px;border:1px solid #dfe3e9;border-radius:11px;background:#fff;resize:vertical;font:inherit;font-size:12px;line-height:1.55}
+.menu-entry-form textarea:focus{border-color:#d3a700;outline:none;box-shadow:0 0 0 3px #f5c40022}
+.pick-item-custom{align-items:flex-start}
+.pick-item-custom>div{flex:1;min-width:0;display:grid;gap:7px}
+.pick-item-custom select,.customer-option-label select{width:100%;padding:8px;border:1px solid #dfe3e9;border-radius:8px;background:#fff;font:inherit;font-size:12px}
+.pick-addons,.customer-addon-list{display:grid;gap:5px}
+.pick-addons label,.customer-addon-list label{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:500}
+.pick-item-custom>button{flex-shrink:0}
+.customer-option-label{display:grid;gap:5px;margin:8px 0;font-size:12px;font-weight:700}
+.customer-addon-list{margin:8px 0}
