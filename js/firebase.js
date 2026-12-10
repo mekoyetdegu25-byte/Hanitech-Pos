@@ -5,7 +5,7 @@ import { getFunctions } from "https://www.gstatic.com/firebasejs/11.6.1/firebase
 
 // Firebase web configuration. This config is public by design; protect data with Auth and Firestore Rules.
 export const firebaseConfig = {
-  apiKey: "AIzaSyDvMyioI5MPHMYFKegyK_cmhJCWUANvRTE",
+  apiKey: "AIzaSyDvMyioI5mPHMYFKegyK_cmhJCWUANvRTE",
   authDomain: "hanitech-pos-system.firebaseapp.com",
   projectId: "hanitech-pos-system",
   storageBucket: "hanitech-pos-system.firebasestorage.app",
