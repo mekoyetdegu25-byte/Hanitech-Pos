@@ -6,7 +6,6 @@
   --muted: #64748b;
   --line: #e2e8f0;
   --primary: #0f172a;
-  --primary-soft: #e2e8f0;
   --accent: #059669;
   --accent-soft: #d1fae5;
   --warn: #d97706;
@@ -64,7 +63,6 @@ body {
 .brand-title {
   font-size: 17px;
   font-weight: 700;
-  letter-spacing: 0.2px;
 }
 
 .brand-sub {
@@ -101,7 +99,6 @@ body {
   border-radius: 10px;
   cursor: pointer;
   white-space: nowrap;
-  transition: all 0.15s ease;
 }
 
 .nav-btn:hover {
@@ -115,7 +112,7 @@ body {
 }
 
 .container {
-  max-width: 1260px;
+  max-width: 1280px;
   margin: 22px auto;
   padding: 0 18px 48px;
 }
@@ -151,7 +148,6 @@ body {
   font-size: 12px;
   font-weight: 600;
   color: var(--muted);
-  text-transform: uppercase;
 }
 
 .kpi-value {
@@ -171,11 +167,6 @@ body {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  transition: transform 0.08s ease, opacity 0.15s ease;
-}
-
-.btn:active {
-  transform: scale(0.98);
 }
 
 .btn:disabled {
@@ -188,6 +179,30 @@ body {
 .btn-warn { background: var(--warn); color: #fff; }
 .btn-danger { background: var(--danger); color: #fff; }
 .btn-ghost { background: var(--surface); color: var(--ink); border-color: var(--line); }
+
+.chip-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.chip {
+  border: 1px solid var(--line);
+  background: var(--surface-subtle);
+  color: var(--ink);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.chip.active {
+  background: var(--primary);
+  color: #fff;
+  border-color: var(--primary);
+}
 
 .table-grid {
   display: grid;
@@ -202,11 +217,6 @@ body {
   padding: 13px;
   background: var(--surface);
   cursor: pointer;
-  transition: border-color 0.15s ease, transform 0.12s ease;
-}
-
-.table-tile:hover {
-  transform: translateY(-1px);
 }
 
 .table-tile.occupied {
@@ -230,6 +240,30 @@ body {
 
 .menu-row:last-child {
   border-bottom: none;
+}
+
+.qr-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 14px;
+  margin-top: 12px;
+}
+
+.qr-box {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px;
+  text-align: center;
+  background: var(--surface-subtle);
+}
+
+.qr-box img {
+  width: 140px;
+  height: 140px;
+  border-radius: 8px;
+  background: #fff;
+  padding: 6px;
+  border: 1px solid var(--line);
 }
 
 .badge {
@@ -284,4 +318,10 @@ th {
 
 .hidden {
   display: none;
+}
+
+@media print {
+  .topbar, .nav-bar, .no-print { display: none !important; }
+  body { background: #fff; }
+  .card { box-shadow: none; border: 1px solid #cbd5e1; }
 }
