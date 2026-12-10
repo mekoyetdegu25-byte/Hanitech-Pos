@@ -6,9 +6,15 @@ const crypto=require("node:crypto");
 initializeApp();
 const db=getFirestore();
 const hashPin=(pin,salt)=>crypto.scryptSync(String(pin),salt,64).toString("hex");
-function requireAdmin(req){if(!req.auth||req.auth.token.role!=="admin")throw new HttpsError("permission-denied","Admin access required.");}
+async function requireAdmin(req){
+  if(!req.auth) throw new HttpsError("unauthenticated","Sign in required.");
+  // Admin authority comes from users/{Firebase Auth UID}, not a custom claim.
+  const profile=await db.collection("users").doc(req.auth.uid).get();
+  if(!profile.exists || profile.data().active!==true || profile.data().role!=="admin")
+    throw new HttpsError("permission-denied","Active admin access required.");
+}
 exports.createStaff=onCall(async req=>{
-  requireAdmin(req);
+  await requireAdmin(req);
   const {name,role,staffId,pin,baseSalary}=req.data||{};
   if(!name||!staffId||!["waiter","cashier","kitchen"].includes(role)||!/^\d{4}$/.test(String(pin)))throw new HttpsError("invalid-argument","Provide name, valid role, unique staff ID and a 4-digit PIN.");
   const id=String(staffId).trim().toUpperCase();
