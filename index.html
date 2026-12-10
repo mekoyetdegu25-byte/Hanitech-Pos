@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#1457d9">
+  <meta name="theme-color" content="#f5c400">
   <title>HaniTech POS</title>
   <link rel="stylesheet" href="./css/styles.css">
   <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="#"><span class="brand-mark">H</span><span>HaniTech <small>POS</small></span></a>
+    <a class="brand" href="#"><span class="brand-mark">HY</span><span>HaniTech <small>POS</small></span></a>
     <div class="top-actions">
       <select id="languageSelect" aria-label="Language"><option value="en">English</option><option value="am">አማርኛ</option></select>
       <span id="userLabel" class="muted"></span>
@@ -21,7 +21,14 @@
   <main>
     <section id="loginView" class="login-wrap">
       <div class="login-card">
-        <div class="login-brand"><span class="brand-mark large">H</span><h1>HaniTech POS</h1><p data-i18n="welcome">Restaurant Management System</p></div>
+        <div class="login-brand">
+          <span class="brand-mark large">HY</span>
+          <h1>HaniTech POS</h1>
+          <p>Smart Restaurant Solution</p>
+        </div>
+        <div class="login-form-side">
+          <h2>Welcome Back!</h2>
+          <p class="sub">Sign in to your account</p>
         <div class="login-tabs">
           <button class="login-tab active" data-login="admin" data-i18n="adminLogin">Admin</button>
           <button class="login-tab" data-login="staff" data-i18n="staffLogin">Staff PIN</button>
@@ -43,21 +50,24 @@
           <button class="btn btn-primary full" type="submit" data-i18n="openKitchen">Open Kitchen Screen</button>
         </form>
         <p id="loginError" class="error" role="alert"></p>
+        </div>
       </div>
     </section>
 
     <section id="appView" class="app-shell hidden">
       <aside class="sidebar">
+        <div class="side-brand"><span class="brand-mark">HY</span><span>HaniTech POS<small>Smart Restaurant Solution</small></span></div>
         <div class="side-label" data-i18n="workspace">WORKSPACE</div>
         <nav id="mainNav">
-          <button data-page="dashboard" class="nav-item active">▦ <span data-i18n="dashboard">Dashboard</span></button>
-          <button data-page="orders" class="nav-item">▤ <span data-i18n="orders">Orders</span></button>
-          <button data-page="tables" class="nav-item">▦ <span data-i18n="tables">Tables & QR</span></button>
-          <button data-page="menu" class="nav-item">☷ <span data-i18n="menu">Menu</span></button>
-          <button data-page="finance" class="nav-item">◫ <span data-i18n="finance">Finance</span></button>
-          <button data-page="payroll" class="nav-item">♙ <span data-i18n="payroll">Payroll</span></button>
-          <button data-page="staff" class="nav-item">♧ <span data-i18n="staff">Staff</span></button>
-          <button data-page="kitchen" class="nav-item">♨ <span data-i18n="kitchen">Kitchen</span></button>
+          <button data-page="dashboard" class="nav-item active"><span class="nav-icon">⌂</span><span data-i18n="dashboard">Dashboard</span></button>
+          <button data-page="orders" class="nav-item"><span class="nav-icon">▤</span><span data-i18n="orders">Orders</span></button>
+          <button data-page="tables" class="nav-item"><span class="nav-icon">▦</span><span data-i18n="tables">Tables & QR</span></button>
+          <button data-page="qr" class="nav-item"><span class="nav-icon">▧</span><span>QR Generator</span></button>
+          <button data-page="menu" class="nav-item"><span class="nav-icon">☷</span><span data-i18n="menu">Menu</span></button>
+          <button data-page="finance" class="nav-item"><span class="nav-icon">◈</span><span data-i18n="finance">Finance</span></button>
+          <button data-page="payroll" class="nav-item"><span class="nav-icon">♙</span><span data-i18n="payroll">Payroll</span></button>
+          <button data-page="staff" class="nav-item"><span class="nav-icon">♧</span><span data-i18n="staff">Staff</span></button>
+          <button data-page="kitchen" class="nav-item"><span class="nav-icon">♨</span><span data-i18n="kitchen">Kitchen</span></button>
         </nav>
         <div class="side-foot">HaniTech POS <small>Cloud Edition</small></div>
       </aside>
@@ -86,9 +96,36 @@
           <div id="tablesGrid" class="cards-grid"></div>
         </section>
 
+        <section id="page-qr" class="page hidden">
+          <div class="toolbar">
+            <p class="muted">Generate, preview, print and download customer ordering QR codes.</p>
+          </div>
+          <div class="qr-generator-layout">
+            <div class="panel">
+              <h3>Select table</h3>
+              <div class="qr-generator-controls">
+                <label>Table number<select id="qrTableSelect"><option value="">Select a table</option></select></label>
+                <label>QR link<div class="qr-link-row"><input id="qrLinkInput" readonly placeholder="Select a table to create its QR link"><button type="button" id="copyQrLink" class="btn btn-light">Copy link</button></div></label>
+                <div><strong>QR style</strong><div class="qr-style-grid"><button type="button" class="qr-style active" data-qr-style="classic">Classic</button><button type="button" class="qr-style" data-qr-style="gold">Gold Border</button><button type="button" class="qr-style" data-qr-style="rounded">Rounded</button></div></div>
+                <div class="card-actions"><button type="button" id="printQrBtn" class="btn btn-primary">Print QR</button><button type="button" id="downloadQrBtn" class="btn btn-light">Download QR</button></div>
+              </div>
+            </div>
+            <div class="qr-preview-card">
+              <h3>QR Code Preview</h3>
+              <div id="qrGeneratorPreview" class="qr-box"><span class="muted">Choose a table to preview its QR code.</span></div>
+              <h3 id="qrPreviewTable">HaniTech POS</h3>
+              <p class="muted">Scan to open the customer ordering page</p>
+            </div>
+          </div>
+          <div class="panel" style="margin-top:18px"><div class="panel-head"><h3>Your table QR codes</h3><span id="qrTableCount" class="tag">0 tables</span></div><div id="qrTableGallery" class="cards-grid"></div></div>
+        </section>
+
         <section id="page-menu" class="page hidden">
-          <div class="toolbar"><p class="muted">Manage products, categories and prices.</p><form id="menuForm" class="inline-form"><input id="menuName" placeholder="Item name" required><input id="menuCategory" placeholder="Category" required><input id="menuPrice" type="number" min="0" step=".01" placeholder="Price (ብር)" required><button class="btn btn-primary">Add item</button></form></div>
-          <div id="menuGrid" class="cards-grid"></div>
+          <div class="section-intro"><div><h3>Manage your restaurant menu</h3><p class="muted">Create menu items, organize categories and control availability.</p></div></div>
+          <div class="menu-admin-layout">
+            <div class="menu-items-area"><div class="panel-head menu-list-heading"><h3>Menu items</h3><span class="tag">Live catalogue</span></div><div id="menuGrid" class="cards-grid"></div></div>
+            <aside class="menu-form-panel"><div class="menu-form-heading"><span class="menu-form-icon">＋</span><div><h3>Add menu item</h3><p>Enter the item details below.</p></div></div><form id="menuForm" class="menu-entry-form"><label>Item name<input id="menuName" placeholder="e.g. Special burger" required></label><label>Category<input id="menuCategory" placeholder="e.g. Main course" required></label><label>Price (ብር)<input id="menuPrice" type="number" min="0" step=".01" placeholder="0.00" required></label><button class="btn btn-primary full">＋ Add menu item</button></form></aside>
+          </div>
         </section>
 
         <section id="page-finance" class="page hidden">
