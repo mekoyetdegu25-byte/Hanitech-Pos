@@ -1,255 +1,125 @@
-<!DOCTYPE html>
-<html lang="am">
+<!doctype html>
+<html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HANITECH Complete Table POS & Business Tracker</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=Noto+Sans+Ethiopic:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./css/styles.css" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#1457d9">
+  <title>HaniTech POS</title>
+  <link rel="stylesheet" href="./css/styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 </head>
 <body>
   <header class="topbar">
-    <div class="brand-wrap">
-      <div class="brand-mark">HT</div>
-      <div>
-        <div class="brand-title">HANITECH POS & Business Tracker</div>
-        <div class="brand-sub">QR ጠረጴዛ ትዕዛዝ • አስተናጋጅ PIN & ሂሳብ • ቀን/ወር/ዓመት ገቢ & ወጪ • ደሞዝ</div>
-      </div>
-    </div>
-    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-      <span id="connectionBadge" class="status-pill">Connecting...</span>
-      <button class="btn btn-ghost" style="padding:6px 11px;font-size:12px" onclick="appUI.triggerChime()">🔔 ማንቂያ ሞክር</button>
+    <a class="brand" href="#"><span class="brand-mark">H</span><span>HaniTech <small>POS</small></span></a>
+    <div class="top-actions">
+      <select id="languageSelect" aria-label="Language"><option value="en">English</option><option value="am">አማርኛ</option></select>
+      <span id="userLabel" class="muted"></span>
+      <button id="logoutBtn" class="btn btn-ghost hidden">Sign out</button>
     </div>
   </header>
 
-  <nav class="nav-bar">
-    <button class="nav-btn active" data-tab="customer" onclick="appUI.switchTab('customer')">📱 ደንበኛ (QR Table)</button>
-    <button class="nav-btn" data-tab="waiter" onclick="appUI.switchTab('waiter')">🧑‍🍳 አስተናጋጅ & ሂሳብ</button>
-    <button class="nav-btn" data-tab="finance" onclick="appUI.switchTab('finance')">📊 ገቢ & ወጪ (ቀን/ወር/ዓመት)</button>
-    <button class="nav-btn" data-tab="payroll" onclick="appUI.switchTab('payroll')">💼 የሰራተኛ ደሞዝ</button>
-    <button class="nav-btn" data-tab="qr" onclick="appUI.switchTab('qr')">🔳 የጠረጴዛ QR ኮዶች</button>
-  </nav>
-
-  <main class="container">
-    <!-- 1. CUSTOMER QR VIEW -->
-    <section id="view-customer">
-      <div class="card" style="margin-bottom:16px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px">
-        <div>
-          <label for="qrTableSelect"><strong>የጠረጴዛ ቁጥር:</strong></label>
-          <select id="qrTableSelect" onchange="appUI.onTableChange(this.value)"></select>
+  <main>
+    <section id="loginView" class="login-wrap">
+      <div class="login-card">
+        <div class="login-brand"><span class="brand-mark large">H</span><h1>HaniTech POS</h1><p data-i18n="welcome">Restaurant Management System</p></div>
+        <div class="login-tabs">
+          <button class="login-tab active" data-login="admin" data-i18n="adminLogin">Admin</button>
+          <button class="login-tab" data-login="staff" data-i18n="staffLogin">Staff PIN</button>
+          <button class="login-tab" data-login="kitchen" data-i18n="kitchenLogin">Kitchen</button>
         </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button class="btn btn-warn" onclick="appUI.callWaiter()">🙋 አስተናጋጅ ጥራ</button>
-          <button class="btn btn-accent" onclick="appUI.requestBill()">🧾 ሂሳብ አምጣ</button>
-        </div>
-      </div>
-
-      <div class="grid-2" style="margin-bottom:16px">
-        <div class="card">
-          <h2 class="card-title">ሜኑ (Digital Menu)</h2>
-          <div id="categoryChips" class="chip-bar"></div>
-          <div id="menuListContainer"></div>
-        </div>
-        <div class="card">
-          <h2 class="card-title">የትዕዛዝ ካርት (Cart)</h2>
-          <div id="cartItemsContainer"></div>
-          <div style="margin-top:12px">
-            <input id="orderNoteInput" type="text" placeholder="ልዩ ማስታወሻ (ለምሳሌ፡ ቅመም ይቀነስ)..." style="width:100%" />
-          </div>
-          <div style="margin-top:14px;display:flex;justify-content:space-between;align-items:center;gap:10px">
-            <div>
-              <div style="font-size:12px;color:var(--muted)">ጠቅላላ ድምር</div>
-              <strong id="cartSubtotalText" style="font-size:18px">0 ብር</strong>
-            </div>
-            <button class="btn btn-primary" onclick="appUI.submitOrder()">ትዕዛዝ ላክ</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="card">
-        <h2 class="card-title">የሜኑ አስተዳደር (Add / Toggle Menu Items)</h2>
-        <div class="form-inline">
-          <input id="newMenuNameInput" type="text" placeholder="አዲስ ምግብ/መጠጥ ስም" style="flex:1;min-width:170px" />
-          <select id="newMenuCategorySelect">
-            <option value="ምግብ">ምግብ</option>
-            <option value="መጠጥ">መጠጥ</option>
-            <option value="ልዩ">ልዩ</option>
-          </select>
-          <input id="newMenuPriceInput" type="number" placeholder="ዋጋ (ብር)" style="width:120px" />
-          <button class="btn btn-primary" onclick="appUI.createMenuItem()">ሜኑ ጨምር</button>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr><th>ስም</th><th>ምድብ</th><th>ዋጋ</th><th>አቅርቦት</th><th>ቀይር</th></tr>
-            </thead>
-            <tbody id="menuAdminBody"></tbody>
-          </table>
-        </div>
+        <form id="adminLoginForm" class="login-form">
+          <label>Email<input id="adminEmail" type="email" autocomplete="username" required></label>
+          <label>Password<input id="adminPassword" type="password" autocomplete="current-password" required></label>
+          <button class="btn btn-primary full" type="submit" data-i18n="signIn">Sign in</button>
+        </form>
+        <form id="pinLoginForm" class="login-form hidden">
+          <label data-i18n="staffId">Staff ID</label><input id="staffIdInput" required placeholder="e.g. WAITER-01">
+          <label data-i18n="pin">4-digit PIN</label><input id="staffPinInput" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" type="password" required>
+          <button class="btn btn-primary full" type="submit" data-i18n="signIn">Sign in</button>
+        </form>
+        <form id="kitchenLoginForm" class="login-form hidden">
+          <label data-i18n="kitchenCode">Kitchen access ID</label><input id="kitchenIdInput" required placeholder="KITCHEN-01">
+          <label data-i18n="pin">4-digit PIN</label><input id="kitchenPinInput" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" type="password" required>
+          <button class="btn btn-primary full" type="submit" data-i18n="openKitchen">Open Kitchen Screen</button>
+        </form>
+        <p id="loginError" class="error" role="alert"></p>
       </div>
     </section>
 
-    <!-- 2. WAITER POS & SETTLEMENT -->
-    <section id="view-waiter" class="hidden">
-      <div class="card" style="margin-bottom:16px">
-        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px">
-          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">
-            <label for="waiterSelect"><strong>አስተናጋጅ:</strong></label>
-            <select id="waiterSelect" onchange="appUI.onWaiterChange(this.value)"></select>
-            <input id="waiterPinInput" type="password" maxlength="4" placeholder="PIN" style="width:85px" />
-            <button class="btn btn-ghost" onclick="appUI.verifyWaiterPin()">PIN አረጋግጥ</button>
-            <span id="waiterPinStatus"></span>
+    <section id="appView" class="app-shell hidden">
+      <aside class="sidebar">
+        <div class="side-label" data-i18n="workspace">WORKSPACE</div>
+        <nav id="mainNav">
+          <button data-page="dashboard" class="nav-item active">▦ <span data-i18n="dashboard">Dashboard</span></button>
+          <button data-page="orders" class="nav-item">▤ <span data-i18n="orders">Orders</span></button>
+          <button data-page="tables" class="nav-item">▦ <span data-i18n="tables">Tables & QR</span></button>
+          <button data-page="menu" class="nav-item">☷ <span data-i18n="menu">Menu</span></button>
+          <button data-page="finance" class="nav-item">◫ <span data-i18n="finance">Finance</span></button>
+          <button data-page="payroll" class="nav-item">♙ <span data-i18n="payroll">Payroll</span></button>
+          <button data-page="staff" class="nav-item">♧ <span data-i18n="staff">Staff</span></button>
+          <button data-page="kitchen" class="nav-item">♨ <span data-i18n="kitchen">Kitchen</span></button>
+        </nav>
+        <div class="side-foot">HaniTech POS <small>Cloud Edition</small></div>
+      </aside>
+
+      <section class="content">
+        <div class="page-head"><div><p class="eyebrow">HANITECH POS</p><h2 id="pageTitle">Dashboard</h2></div><div id="connectionState" class="status-pill">● Live</div></div>
+
+        <section id="page-dashboard" class="page">
+          <div class="welcome-row"><div><h3 data-i18n="overview">Business overview</h3><p class="muted" data-i18n="overviewSub">Live performance from your restaurant</p></div><input id="dashboardDate" type="date"></div>
+          <div class="kpi-grid">
+            <article class="kpi"><span data-i18n="todayIncome">Today's income</span><strong id="dashIncome">0 ብር</strong></article>
+            <article class="kpi"><span data-i18n="todayExpenses">Today's expenses</span><strong id="dashExpenses">0 ብር</strong></article>
+            <article class="kpi"><span data-i18n="netProfit">Net profit</span><strong id="dashProfit">0 ብር</strong></article>
+            <article class="kpi"><span data-i18n="openOrders">Open orders</span><strong id="dashOpen">0</strong></article>
           </div>
-          <div id="waiterAlertsBanner"></div>
-        </div>
-        <div id="waiterTablesGrid" class="table-grid"></div>
-      </div>
+          <div class="panel"><div class="panel-head"><h3 data-i18n="recentOrders">Recent orders</h3><button class="btn btn-light" data-go="orders" data-i18n="viewAll">View all</button></div><div id="recentOrders" class="table-wrap"></div></div>
+        </section>
 
-      <div class="card">
-        <h2 class="card-title">የአስተናጋጆች ዕለታዊ ሂሳብ ማወራረጃ (Daily Cash & Digital Settlement)</h2>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>አስተናጋጅ</th>
-                <th>ጠቅላላ ሽያጭ</th>
-                <th>Cash</th>
-                <th>Digital / Bank</th>
-                <th>የሚጠበቅ Cash</th>
-                <th>ሂሳብ ማወራረጃ</th>
-              </tr>
-            </thead>
-            <tbody id="waiterSettlementBody"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
+        <section id="page-orders" class="page hidden">
+          <div class="toolbar"><div class="filters"><select id="orderStatusFilter"><option value="">All status</option><option>new</option><option>preparing</option><option>ready</option><option>served</option><option>paid</option></select><select id="orderTypeFilter"><option value="">All types</option><option value="dinein">Dine-in</option><option value="takeaway">Takeaway</option><option value="delivery">Delivery</option></select></div><button id="newOrderBtn" class="btn btn-primary">+ New order</button></div>
+          <div id="ordersList" class="cards-grid"></div>
+        </section>
 
-    <!-- 3. INCOME & EXPENSE -->
-    <section id="view-finance" class="hidden">
-      <div class="card" style="margin-bottom:16px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px">
-        <strong>የሪፖርት ጊዜ ምረጥ:</strong>
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button class="btn btn-ghost" onclick="appUI.setPeriod('day')">ዛሬ (ቀን)</button>
-          <button class="btn btn-ghost" onclick="appUI.setPeriod('month')">ይህ ወር</button>
-          <button class="btn btn-ghost" onclick="appUI.setPeriod('year')">ዘንድሮ (ዓመት)</button>
-        </div>
-      </div>
+        <section id="page-tables" class="page hidden">
+          <div class="toolbar"><p class="muted">Create tables and print QR codes for customer ordering.</p><form id="tableForm" class="inline-form"><input id="tableCode" placeholder="T-01" required><input id="tableName" placeholder="Table 1"><button class="btn btn-primary">Add table</button></form></div>
+          <div id="tablesGrid" class="cards-grid"></div>
+        </section>
 
-      <div class="grid-4">
-        <div class="card">
-          <div class="kpi-label">ጠቅላላ ገቢ (Income)</div>
-          <div id="kpiIncomeVal" class="kpi-value" style="color:var(--accent)">0 ብር</div>
-        </div>
-        <div class="card">
-          <div class="kpi-label">ጠቅላላ ወጪ (Expenses)</div>
-          <div id="kpiExpenseVal" class="kpi-value" style="color:var(--danger)">0 ብር</div>
-        </div>
-        <div class="card">
-          <div class="kpi-label">የተጣራ ትርፍ (Net Profit)</div>
-          <div id="kpiProfitVal" class="kpi-value">0 ብር</div>
-        </div>
-        <div class="card">
-          <div class="kpi-label">የተከፈሉ ትዕዛዞች</div>
-          <div id="kpiOrderCountVal" class="kpi-value">0</div>
-        </div>
-      </div>
+        <section id="page-menu" class="page hidden">
+          <div class="toolbar"><p class="muted">Manage products, categories and prices.</p><form id="menuForm" class="inline-form"><input id="menuName" placeholder="Item name" required><input id="menuCategory" placeholder="Category" required><input id="menuPrice" type="number" min="0" step=".01" placeholder="Price (ብር)" required><button class="btn btn-primary">Add item</button></form></div>
+          <div id="menuGrid" class="cards-grid"></div>
+        </section>
 
-      <div class="grid-2">
-        <div class="card">
-          <h2 class="card-title">አዲስ ወጪ መዝግብ</h2>
-          <div class="form-inline">
-            <input id="expTitleInput" type="text" placeholder="የወጪ ምክንያት (ለምሳሌ፡ የጥሬ እቃ ግዢ)" style="flex:1;min-width:170px" />
-            <select id="expCategorySelect">
-              <option value="inventory">ግዢ / Inventory</option>
-              <option value="utilities">መብራት & ውሃ</option>
-              <option value="rent">ኪራይ</option>
-              <option value="other">ሌላ</option>
-            </select>
-            <input id="expAmountInput" type="number" placeholder="መጠን (ብር)" style="width:120px" />
-            <button class="btn btn-danger" onclick="appUI.createExpense()">መዝግብ</button>
-          </div>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr><th>ምክንያት</th><th>ምድብ</th><th>መጠን</th><th>ቀን</th></tr>
-              </thead>
-              <tbody id="expensesTableBody"></tbody>
-            </table>
-          </div>
-        </div>
+        <section id="page-finance" class="page hidden">
+          <div class="toolbar"><div class="filters"><select id="financePeriod"><option value="day">Day</option><option value="month">Month</option><option value="year">Year</option></select><input id="financeDate" type="date"></div><button id="expenseToggle" class="btn btn-primary">+ Add expense</button></div>
+          <div class="kpi-grid"><article class="kpi"><span>Total income</span><strong id="finIncome">0 ብር</strong></article><article class="kpi"><span>Total expenses</span><strong id="finExpenses">0 ብር</strong></article><article class="kpi"><span>Net profit</span><strong id="finProfit">0 ብር</strong></article><article class="kpi"><span>Paid orders</span><strong id="finPaid">0</strong></article></div>
+          <form id="expenseForm" class="panel hidden form-grid"><h3 class="span-all">Record expense</h3><label>Description<input id="expenseDescription" required></label><label>Category<select id="expenseCategory"><option value="inventory">Inventory</option><option value="utilities">Utilities</option><option value="rent">Rent</option><option value="salary">Salary</option><option value="other">Other</option></select></label><label>Amount (ብር)<input id="expenseAmount" type="number" min=".01" step=".01" required></label><label>Date<input id="expenseDate" type="date" required></label><button class="btn btn-primary">Save expense</button></form>
+          <div class="panel"><h3>Expenses</h3><div id="expensesList" class="table-wrap"></div></div><div class="panel"><h3>Paid orders contributing to income</h3><div id="paidOrdersList" class="table-wrap"></div></div>
+        </section>
 
-        <div class="card">
-          <h2 class="card-title">በትዕዛዝ የተመዘገቡ ገቢዎች</h2>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr><th>ጠረጴዛ</th><th>አስተናጋጅ</th><th>ዘዴ</th><th>ገቢ</th></tr>
-              </thead>
-              <tbody id="paidOrdersTableBody"></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-    </section>
+        <section id="page-payroll" class="page hidden">
+          <div class="toolbar"><p class="muted">Monthly payroll, advances and salary expense recording.</p><input id="payrollMonth" type="month"></div>
+          <div id="payrollList" class="cards-grid"></div>
+        </section>
 
-    <!-- 4. STAFF PAYROLL -->
-    <section id="view-payroll" class="hidden">
-      <div class="card" style="margin-bottom:16px">
-        <h2 class="card-title">አዲስ ሰራተኛ መዝግብ</h2>
-        <div class="form-inline">
-          <input id="staffNameInput" type="text" placeholder="ሙሉ ስም" style="flex:1;min-width:160px" />
-          <select id="staffRoleSelect">
-            <option value="waiter">Waiter (አስተናጋጅ)</option>
-            <option value="kitchen">Kitchen / Chef</option>
-            <option value="cashier">Cashier</option>
-            <option value="admin">Admin</option>
-          </select>
-          <input id="staffPinInput" type="text" placeholder="PIN (4 digits)" style="width:110px" />
-          <input id="staffSalaryInput" type="number" placeholder="ደሞዝ (ብር)" style="width:125px" />
-          <input id="staffAdvanceInput" type="number" placeholder="Advance (ብር)" style="width:125px" />
-          <button class="btn btn-primary" onclick="appUI.createStaff()">ሰራተኛ ጨምር</button>
-        </div>
-      </div>
+        <section id="page-staff" class="page hidden">
+          <div class="toolbar"><p class="muted">Staff accounts and role-based PIN access.</p><form id="staffForm" class="inline-form"><input id="staffName" placeholder="Full name" required><select id="staffRole"><option value="waiter">Waiter</option><option value="cashier">Cashier</option><option value="kitchen">Kitchen</option></select><input id="staffNewId" placeholder="ID e.g. W-01" required><input id="staffNewPin" placeholder="4-digit PIN" inputmode="numeric" maxlength="4" required><input id="staffSalary" type="number" min="0" placeholder="Base salary" required><button class="btn btn-primary">Add staff</button></form></div>
+          <div id="staffGrid" class="cards-grid"></div>
+          <div class="panel"><h3>Waiter / cashier settlement</h3><div class="toolbar"><input id="settlementDate" type="date"><button id="loadSettlement" class="btn btn-light">Refresh</button></div><div id="settlementList"></div></div>
+        </section>
 
-      <div class="card">
-        <h2 class="card-title">የሰራተኛ ደሞዝ መክፈያ (Payroll Ledger)</h2>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>ሰራተኛ</th>
-                <th>ሚና</th>
-                <th>መሰረታዊ ደሞዝ</th>
-                <th>Advance</th>
-                <th>የሚከፈል</th>
-                <th>ሁኔታ</th>
-                <th>ክፍያ & Advance</th>
-              </tr>
-            </thead>
-            <tbody id="payrollTableBody"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- 5. QR CODES VIEW -->
-    <section id="view-qr" class="hidden">
-      <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
-          <div>
-            <h2 class="card-title" style="margin-bottom:4px">የጠረጴዛ QR ሊንኮች እና ህትመት</h2>
-            <div style="font-size:13px;color:var(--muted)">እያንዳንዱ QR ኮድ ደንበኛውን በቀጥታ ወደ ጠረጴዛው ገጽ (`?table=T-01`) ይወስደዋል።</div>
-          </div>
-          <button class="btn btn-primary no-print" onclick="appUI.printQrSheet()">🖨️ QR አትም</button>
-        </div>
-        <div id="qrCodesGrid" class="qr-grid"></div>
-      </div>
+        <section id="page-kitchen" class="page hidden">
+          <div class="toolbar"><p class="muted">Live kitchen queue. Mark items as preparing or ready.</p><button id="kitchenRefresh" class="btn btn-light">Refresh</button></div><div id="kitchenQueue" class="cards-grid"></div>
+        </section>
+      </section>
     </section>
   </main>
 
+  <dialog id="orderDialog"><form id="orderCreateForm" method="dialog" class="dialog-card"><div class="panel-head"><h3>Create order</h3><button type="button" class="icon-btn" data-close="orderDialog">×</button></div><div class="form-grid"><label>Type<select id="createOrderType"><option value="dinein">Dine-in</option><option value="takeaway">Takeaway</option><option value="delivery">Delivery</option></select></label><label>Table (optional)<select id="createOrderTable"><option value="">Select table</option></select></label><label>Customer / note<input id="createOrderNote"></label></div><div id="orderMenuPicker" class="menu-picker"></div><div class="dialog-footer"><strong id="createOrderTotal">0 ብር</strong><button class="btn btn-primary" type="submit">Create order</button></div></form></dialog>
+  <dialog id="billDialog"><form id="billForm" method="dialog" class="dialog-card"><div class="panel-head"><h3>Settle payment</h3><button type="button" class="icon-btn" data-close="billDialog">×</button></div><input type="hidden" id="billOrderId"><p id="billAmount" class="bill-amount"></p><label>Payment method<select id="billMethod"><option value="cash">Cash</option><option value="telebirr">Telebirr</option><option value="bank">Bank transfer</option></select></label><label>Received amount<input id="billReceived" type="number" min="0" step=".01" required></label><button class="btn btn-primary full">Confirm payment</button></form></dialog>
+  <dialog id="advanceDialog"><form id="advanceForm" method="dialog" class="dialog-card"><div class="panel-head"><h3>Staff advance</h3><button type="button" class="icon-btn" data-close="advanceDialog">×</button></div><input type="hidden" id="advanceStaffId"><label>Amount<input id="advanceAmount" type="number" min=".01" step=".01" required></label><label>Note<input id="advanceNote"></label><button class="btn btn-primary full">Record advance</button></form></dialog>
+  <div id="toast" class="toast"></div>
   <script type="module" src="./app.js"></script>
 </body>
 </html>
