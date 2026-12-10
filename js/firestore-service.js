@@ -65,7 +65,7 @@ export function subscribeAllCollections(onData, onStatus) {
     onSnapshot(collection(db, "orders"), (snap) => {
       const orders = [];
       snap.forEach((d) => orders.push({ id: d.id, ...d.data() }));
-      orders.sort((a, b) => String(b.createdAt?.seconds || 0).localeCompare(String(a.createdAt?.seconds || 0)));
+      orders.sort((a, b) => Number(b.createdAt?.seconds || 0) - Number(a.createdAt?.seconds || 0));
       onData({ orders });
     })
   );
@@ -74,7 +74,7 @@ export function subscribeAllCollections(onData, onStatus) {
     onSnapshot(collection(db, "expenses"), (snap) => {
       const expenses = [];
       snap.forEach((d) => expenses.push({ id: d.id, ...d.data() }));
-      expenses.sort((a, b) => String(b.createdAt?.seconds || 0).localeCompare(String(a.createdAt?.seconds || 0)));
+      expenses.sort((a, b) => Number(b.createdAt?.seconds || 0) - Number(a.createdAt?.seconds || 0));
       onData({ expenses });
     })
   );
@@ -123,6 +123,25 @@ export async function seedInitialStaff() {
   await batch.commit();
 }
 
+export async function addMenuItem({ name, category, price }) {
+  const id = `m-${Date.now()}`;
+  const docData = {
+    id,
+    name: name.trim(),
+    category: category.trim() || "ምግብ",
+    price: Number(price),
+    available: true
+  };
+  await setDoc(doc(db, "menu", id), docData);
+  return docData;
+}
+
+export async function toggleMenuAvailability(itemId, currentAvailable) {
+  await updateDoc(doc(db, "menu", itemId), {
+    available: !currentAvailable
+  });
+}
+
 export async function callWaiterForTable(tableId, reason = "አስተናጋጅ ጥሪ") {
   await setDoc(doc(db, "tables", tableId), {
     callWaiter: true,
@@ -159,8 +178,8 @@ export async function sendOrderToTable({ tableId, items, note = "", waiterId = "
 
   const keys = getDateKeys();
   const tableRef = doc(db, "tables", tableId);
+  const subtotal = cleanItems.reduce((sum, x) => sum + x.lineTotal, 0);
 
-  // Append items to active table draft & keep an active order log
   const batch = writeBatch(db);
   batch.set(tableRef, {
     tableNumber: tableId,
@@ -168,11 +187,11 @@ export async function sendOrderToTable({ tableId, items, note = "", waiterId = "
     callWaiter: false,
     assignedWaiterId: waiterId,
     items: cleanItems,
+    lastNote: note,
     updatedAt: serverTimestamp()
   }, { merge: true });
 
   const orderDocRef = doc(collection(db, "orders"));
-  const subtotal = cleanItems.reduce((sum, x) => sum + x.lineTotal, 0);
   batch.set(orderDocRef, {
     tableId,
     waiterId,
@@ -216,6 +235,7 @@ export async function settleTablePayment({ tableId, items, waiterId, waiterName,
     callWaiter: false,
     billRequested: false,
     items: [],
+    lastNote: "",
     updatedAt: serverTimestamp()
   }, { merge: true });
 

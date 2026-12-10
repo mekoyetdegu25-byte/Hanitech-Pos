@@ -1,4 +1,4 @@
-// HANITECH POS & Business Tracker - Firebase Configuration
+// HANITECH POS & Business Tracker - Firebase Configuration & Seed Data
 export const firebaseConfig = {
   apiKey: "AIzaSyDvMyioI5mPHMYFKegyK_cmhJCWUANvRTE",
   authDomain: "hanitech-pos-system.firebaseapp.com",
@@ -12,13 +12,14 @@ export const DEFAULT_MENU = [
   { id: "m-101", name: "በያይነት (Beyaynet)", category: "ምግብ", price: 220, available: true },
   { id: "m-102", name: "ጥብስ (ስጋ)", category: "ምግብ", price: 350, available: true },
   { id: "m-103", name: "ክትፎ (ልዩ)", category: "ምግብ", price: 420, available: true },
+  { id: "m-104", name: "ሽሮ ወጥ", category: "ምግብ", price: 160, available: true },
   { id: "m-201", name: "ማኪያቶ / ቡና", category: "መጠጥ", price: 65, available: true },
   { id: "m-202", name: "ስፕሪስ / ጭማቂ", category: "መጠጥ", price: 110, available: true },
   { id: "m-203", name: "ለስላሳ / ውሃ", category: "መጠጥ", price: 50, available: true }
 ];
 
 export const DEFAULT_TABLES = [
-  "T-01", "T-02", "T-03", "T-04", "T-05", "T-06"
+  "T-01", "T-02", "T-03", "T-04", "T-05", "T-06", "T-07", "T-08"
 ];
 
 export const DEFAULT_STAFF = [

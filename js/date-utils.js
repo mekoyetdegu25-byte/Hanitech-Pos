@@ -1,4 +1,4 @@
-// Date & Period key helpers (YYYY-MM-DD, YYYY-MM, YYYY)
+// Date, period, and currency utilities
 export function getDateKeys(date = new Date()) {
   const yyyy = date.getFullYear();
   const mm = String(date.getMonth() + 1).padStart(2, "0");
