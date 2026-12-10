@@ -5,7 +5,7 @@ Cloud-first restaurant POS starter application for `hanitech-pos-system`, using 
 ## Included
 - Admin email/password authentication with admin custom claim
 - Waiter and kitchen PIN authentication through callable Cloud Functions (PINs are salted + scrypt hashed in a server-only collection; never stored in plaintext)
-- Menu management and printable table QR links
+- Menu management with category CRUD, item editing, photo upload/URL, search/filter, availability and printable table QR links
 - Customer QR ordering (`?table=T-01`), waiter call and bill request
 - Order management and payment settlement (cash, Telebirr, bank)
 - Income/expense reporting by day/month/year
@@ -45,6 +45,11 @@ Cloud-first restaurant POS starter application for `hanitech-pos-system`, using 
    ```
    Set public directory to `.` and configure SPA fallback only if desired. Serve over HTTPS; ES modules do not work reliably from `file://`.
 
+## Menu management update
+- Menu photos selected from a device are resized and compressed in the browser before being saved with the menu item in Firestore. Keep photos reasonably small; this avoids requiring a separate Storage bucket/rules deployment.
+- Menu categories are stored in the `menuCategories` collection. The updated `firestore.rules` includes admin-only writes for this collection; deploy the updated rules with `firebase deploy --only firestore:rules` before using category management.
+- Existing menu categories are still shown. Use the **Manage** action beside an existing category to register it for rename/delete management.
+
 ## First use
 - Sign in as the admin account after the custom claim is assigned.
 - Add Waiter, Cashier and Kitchen staff from Staff. Each staff member needs a unique Staff ID and 4-digit PIN.
@@ -64,3 +69,9 @@ This is a deployable application foundation, not a certified or audited producti
 
 ## Visual theme
 The interface uses the HaniTech HY reference layout: charcoal vertical navigation, gold active states and actions, pale silver-gray workspace, compact white KPI cards, chart panels, food photography on menu cards, and a photo-led split login screen. Layout breakpoints cover desktop, tablet, and mobile widths.
+
+
+### Menu varieties and add-ons
+- Each menu item can define varieties using one `Name:Price` entry per line (for example `Small:100`). A selected variety replaces the base item price.
+- Each menu item can define optional add-ons using one `Name:Extra price` entry per line (for example `Extra cheese:30`). Selected add-on prices are added to the variety/base price.
+- POS order creation and the customer QR menu both support variety and add-on selection. The chosen options and prices are saved with the order and shown on the kitchen queue.

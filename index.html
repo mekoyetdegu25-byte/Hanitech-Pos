@@ -122,10 +122,36 @@
         </section>
 
         <section id="page-menu" class="page hidden">
-          <div class="section-intro"><div><h3>Manage your restaurant menu</h3><p class="muted">Create menu items, organize categories and control availability.</p></div></div>
+          <div class="section-intro"><div><h3>Menu Management</h3><p class="muted">Add food, manage categories, prices, photos and availability.</p></div><span class="tag" id="menuItemCount">0 items</span></div>
+          <div class="menu-toolbar panel">
+            <input id="menuSearch" type="search" placeholder="Search menu items..." aria-label="Search menu items">
+            <select id="menuFilterCategory" aria-label="Filter by category"><option value="All">All categories</option></select>
+            <select id="menuFilterStatus" aria-label="Filter by availability"><option value="all">All status</option><option value="available">Available</option><option value="unavailable">Out of stock</option><option value="disabled">Disabled</option></select>
+          </div>
           <div class="menu-admin-layout">
-            <div class="menu-items-area"><div class="panel-head menu-list-heading"><h3>Menu items</h3><span class="tag">Live catalogue</span></div><div id="menuGrid" class="cards-grid"></div></div>
-            <aside class="menu-form-panel"><div class="menu-form-heading"><span class="menu-form-icon">＋</span><div><h3>Add menu item</h3><p>Enter the item details below.</p></div></div><form id="menuForm" class="menu-entry-form"><label>Item name<input id="menuName" placeholder="e.g. Special burger" required></label><label>Category<input id="menuCategory" placeholder="e.g. Main course" required></label><label>Price (ብር)<input id="menuPrice" type="number" min="0" step=".01" placeholder="0.00" required></label><button class="btn btn-primary full">＋ Add menu item</button></form></aside>
+            <div class="menu-items-area">
+              <div class="panel-head menu-list-heading"><h3>Menu items</h3><span class="tag">Live catalogue</span></div>
+              <div id="menuGrid" class="cards-grid"></div>
+              <div class="panel category-manager"><div class="panel-head"><h3>Food categories</h3><span class="muted">Create and organize categories</span></div>
+                <form id="categoryForm" class="category-create-form"><input id="categoryName" placeholder="New category name" required maxlength="40"><button class="btn btn-primary">＋ Add category</button></form>
+                <div id="categoryList" class="category-chip-list"></div>
+              </div>
+            </div>
+            <aside class="menu-form-panel"><div class="menu-form-heading"><span class="menu-form-icon">＋</span><div><h3 id="menuFormTitle">Add menu item</h3><p>Enter the item details below.</p></div></div>
+              <form id="menuForm" class="menu-entry-form">
+                <label>Item name<input id="menuName" placeholder="e.g. Special burger" required maxlength="80"></label>
+                <label>Category<select id="menuCategory" required><option value="">Select category</option></select></label>
+                <label>Price (ETB)<input id="menuPrice" type="number" min="0.01" step=".01" placeholder="0.00" required></label>
+                <label>Varieties (one per line: Name:Price)<textarea id="menuVarieties" rows="3" placeholder="Small:100&#10;Medium:150&#10;Large:200"></textarea></label>
+                <label>Add-ons (one per line: Name:Extra price)<textarea id="menuAddons" rows="3" placeholder="Extra cheese:30&#10;Egg:25&#10;Extra meat:60"></textarea></label>
+                <small class="muted span-all">Variety prices replace the base price. Add-on prices are added to the selected variety or base price.</small>
+                <label>Food photo<input id="menuImageFile" type="file" accept="image/*"></label>
+                <label>Or image URL<input id="menuImageUrl" type="url" placeholder="https://..."></label>
+                <div id="menuImagePreview" class="menu-image-preview"><span>Photo preview</span></div>
+                <label class="menu-check"><input id="menuAvailable" type="checkbox" checked> Available for ordering</label>
+                <div class="menu-form-actions"><button id="menuSubmitBtn" class="btn btn-primary full">＋ Add menu item</button><button id="menuCancelEdit" type="button" class="btn btn-light full hidden">Cancel edit</button></div>
+              </form>
+            </aside>
           </div>
         </section>
 
